@@ -39,6 +39,11 @@ float VoxelGrid::getDensity(int x, int y, int z) const
 	return m_densities[calculateIndex(x,y,z)];
 }
 
+void VoxelGrid::clear()
+{
+	std::fill(m_densities.begin(), m_densities.end(), 0.0f);
+}
+
 std::size_t VoxelGrid::calculateIndex(int x, int y, int z) const
 {
 	if (x < 0 || x >= m_width || y < 0 || y >= m_height || z < 0 || z >= m_depth)

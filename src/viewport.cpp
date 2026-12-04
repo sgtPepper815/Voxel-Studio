@@ -1,4 +1,5 @@
 #include "viewport.h"
+#include "voxel_generator.h"
 
 #include <qevent.h>
 
@@ -84,10 +85,6 @@ Viewport::~Viewport()
 
 void Viewport::initializeGL()
 {
-
-
-
-
     if (!initializeOpenGLFunctions())
         qFatal("OpenGL initialization failed");
 
@@ -157,40 +154,14 @@ void Viewport::initializeGL()
         nullptr
     );
 
-    glEnableVertexAttribArray(0);    
+    glEnableVertexAttribArray(0);
 
-
-    // instancing
-    int grid_size = 10;
-    float spacing = 1.2f;
-    instance_count = grid_size * grid_size * grid_size;
-    std::vector<glm::vec3> instance_position;
-    instance_position.reserve(instance_count);
-
-    for (int x = 0; x < grid_size; x++)
-    {
-        for (int y = 0; y < grid_size; y++)
-        {
-            for (int z = 0; z < grid_size; z++)
-            {
-                glm::vec3 position = glm::vec3(x, y, z);
-                position -= glm::vec3((grid_size - 1) / 2.0f);
-                position *= spacing;
-
-                instance_position.push_back(position);
-            }
-        }
-    }
-
+    VoxelGrid grid(32, 32, 32);
+    VoxelGenerator::generateSphere(grid, glm::vec3(15.0f), 14.0f);
     glGenBuffers(1, &m_vbo_instancing);
-    glBindBuffer(GL_ARRAY_BUFFER, m_vbo_instancing);
-    glBufferData(
-        GL_ARRAY_BUFFER,
-        instance_position.size() * sizeof(glm::vec3),
-        instance_position.data(),
-        GL_STATIC_DRAW
-    );
+    updateInstances(grid);
 
+    qDebug() << "Instance count:" << m_instance_count;
 
     glVertexAttribPointer(
         1,
@@ -233,7 +204,7 @@ void Viewport::paintGL()
         36,
         GL_UNSIGNED_INT,
         nullptr,
-        instance_count
+        m_instance_count
     );
 }
 
@@ -245,7 +216,36 @@ void Viewport::resizeGL(int width, int height)
         static_cast<float>(width) /
         static_cast<float>(height > 0 ? height : 1),
         0.1f,
-        100.0f
+        1000.0f
+    );
+}
+
+void Viewport::updateInstances(const VoxelGrid& grid)
+{
+    std::vector<glm::vec3> instances;
+    glm::vec3 center = glm::vec3((grid.getWidth() - 1) / 2.0f, (grid.getHeight() - 1) / 2.0f, (grid.getDepth() - 1) / 2.0f);
+
+    for (int z = 0; z < grid.getDepth(); z++)
+    {
+        for (int y = 0; y < grid.getHeight(); y++)
+        {
+            for (int x = 0; x < grid.getWidth(); x++)
+            {
+                if (grid.isSet(x, y, z))
+                {
+                    instances.push_back(glm::vec3(x, y, z) - center);
+                }
+            }
+        }
+    }
+
+    m_instance_count = instances.size();
+    glBindBuffer(GL_ARRAY_BUFFER, m_vbo_instancing);
+    glBufferData(
+        GL_ARRAY_BUFFER,
+        instances.size() * sizeof(glm::vec3),
+        instances.data(),
+        GL_STATIC_DRAW
     );
 }
 

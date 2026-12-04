@@ -21,6 +21,8 @@ add_executable(VoxelStudio
      "src/orbit_camera.h" 
      "src/voxel_grid.h"
      "src/voxel_grid.cpp"
+     src/voxel_generator.h
+     src/voxel_generator.cpp
 )
 
 target_link_libraries(VoxelStudio PRIVATE

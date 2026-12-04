@@ -10,6 +10,11 @@ public:
 	void setVoxel(int x, int y, int z, float density);
 	bool isSet(int x, int y, int  z) const;
 	float getDensity(int x, int y, int z) const;
+	void clear();
+
+	int getWidth() const { return m_width; }
+	int getHeight() const { return m_height; }
+	int getDepth() const { return m_depth; }
 
 private:
 

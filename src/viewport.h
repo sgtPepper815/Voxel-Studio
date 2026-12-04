@@ -6,6 +6,7 @@
 #include <glm/gtc/type_ptr.hpp>
 
 #include "orbit_camera.h"
+#include "voxel_grid.h"
 
 class Viewport : public QOpenGLWidget, protected QOpenGLFunctions_4_1_Core
 {
@@ -17,6 +18,7 @@ protected:
     void initializeGL() override;
     void paintGL() override;
     void resizeGL(int width, int height) override;
+    void updateInstances(const VoxelGrid& grid);
 
 private:
     GLuint m_vao = 0;
@@ -27,7 +29,7 @@ private:
     GLint m_mvp_location = -1;
     glm::mat4 m_projection;
 
-    int instance_count = 0;
+    int m_instance_count = 0;
 
     void mousePressEvent(QMouseEvent* event);
     void mouseMoveEvent(QMouseEvent* event);
