@@ -19,6 +19,8 @@ add_executable(VoxelStudio
      "src/viewport.h" 
      "src/viewport.cpp" 
      "src/orbit_camera.h" 
+     "src/voxel_grid.h"
+     "src/voxel_grid.cpp"
 )
 
 target_link_libraries(VoxelStudio PRIVATE
@@ -29,3 +31,40 @@ target_link_libraries(VoxelStudio PRIVATE
 
 add_subdirectory(external/glm)
 target_link_libraries(VoxelStudio PRIVATE glm::glm)
+
+
+
+# Google Test
+include(FetchContent)
+
+FetchContent_Declare(
+    googletest
+    GIT_REPOSITORY https://github.com/google/googletest.git
+    GIT_TAG v1.17.0
+)
+
+set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+
+FetchContent_MakeAvailable(googletest)
+
+# Unit tests
+enable_testing()
+
+add_library(VoxelCore STATIC
+    src/voxel_grid.h
+    src/voxel_grid.cpp
+)
+
+target_include_directories(VoxelCore PUBLIC src)
+
+add_executable(VoxelStudioTests
+    tests/voxel_grid_test.cpp
+)
+
+target_link_libraries(VoxelStudioTests PRIVATE
+    VoxelCore
+    GTest::gtest_main
+)
+
+include(GoogleTest)
+gtest_discover_tests(VoxelStudioTests)
