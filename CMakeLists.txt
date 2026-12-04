@@ -16,13 +16,15 @@ find_package(Qt6 REQUIRED COMPONENTS
 
 add_executable(VoxelStudio
     src/main.cpp
-     "src/viewport.h" 
-     "src/viewport.cpp" 
-     "src/orbit_camera.h" 
-     "src/voxel_grid.h"
-     "src/voxel_grid.cpp"
+     src/viewport.h
+     src/viewport.cpp
+     src/orbit_camera.h 
+     src/voxel_grid.h
+     src/voxel_grid.cpp
      src/voxel_generator.h
      src/voxel_generator.cpp
+     src/main_window.h
+     src/main_window.cpp
 )
 
 target_link_libraries(VoxelStudio PRIVATE

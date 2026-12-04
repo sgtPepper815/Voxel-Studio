@@ -6,25 +6,53 @@
 
 namespace
 {
-    constexpr float vertices[] = {
-        -0.5f, -0.5f,  0.5f, // 0
-         0.5f, -0.5f,  0.5f, // 1
-         0.5f,  0.5f,  0.5f, // 2
-        -0.5f,  0.5f,  0.5f, // 3
+    float vertices[] = {
+        // Position              // Normale
 
-        -0.5f, -0.5f, -0.5f, // 4
-         0.5f, -0.5f, -0.5f, // 5
-         0.5f,  0.5f, -0.5f, // 6
-        -0.5f,  0.5f, -0.5f  // 7
+        // +X
+         0.5f, -0.5f, -0.5f,     1, 0, 0,
+         0.5f,  0.5f, -0.5f,     1, 0, 0,
+         0.5f,  0.5f,  0.5f,     1, 0, 0,
+         0.5f, -0.5f,  0.5f,     1, 0, 0,
+
+         // -X
+         -0.5f, -0.5f,  0.5f,    -1, 0, 0,
+         -0.5f,  0.5f,  0.5f,    -1, 0, 0,
+         -0.5f,  0.5f, -0.5f,    -1, 0, 0,
+         -0.5f, -0.5f, -0.5f,    -1, 0, 0,
+
+         // +Y
+         -0.5f,  0.5f, -0.5f,     0, 1, 0,
+         -0.5f,  0.5f,  0.5f,     0, 1, 0,
+          0.5f,  0.5f,  0.5f,     0, 1, 0,
+          0.5f,  0.5f, -0.5f,     0, 1, 0,
+
+          // -Y
+          -0.5f, -0.5f,  0.5f,     0,-1, 0,
+          -0.5f, -0.5f, -0.5f,     0,-1, 0,
+           0.5f, -0.5f, -0.5f,     0,-1, 0,
+           0.5f, -0.5f,  0.5f,     0,-1, 0,
+           
+           // +Z
+           -0.5f, -0.5f,  0.5f,     0, 0, 1,
+            0.5f, -0.5f,  0.5f,     0, 0, 1,
+            0.5f,  0.5f,  0.5f,     0, 0, 1,
+           -0.5f,  0.5f,  0.5f,     0, 0, 1,
+
+           // -Z
+            0.5f, -0.5f, -0.5f,     0, 0,-1,
+           -0.5f, -0.5f, -0.5f,     0, 0,-1,
+           -0.5f,  0.5f, -0.5f,     0, 0,-1,
+            0.5f,  0.5f, -0.5f,     0, 0,-1
     };
 
-    constexpr unsigned int indices[] = {
-        0, 1, 2, 2, 3, 0, // Front
-        5, 4, 7, 7, 6, 5, // Back
-        4, 0, 3, 3, 7, 4, // Left
-        1, 5, 6, 6, 2, 1, // Right
-        3, 2, 6, 6, 7, 3, // Top
-        4, 5, 1, 1, 0, 4  // Bottom
+    unsigned int indices[] = {
+     0,  1,  2,   0,  2,  3,
+     4,  5,  6,   4,  6,  7,
+     8,  9, 10,   8, 10, 11,
+    12, 13, 14,  12, 14, 15,
+    16, 17, 18,  16, 18, 19,
+    20, 21, 22,  20, 22, 23
     };
 
     constexpr auto vertexSource = R"(
@@ -32,11 +60,15 @@ namespace
 
         layout(location = 0) in vec3 aPosition;
         layout(location = 1) in vec3 aInstancePosition;
+        layout(location = 2) in vec3 aNormal;
 
         uniform mat4 mvp_matrix;
 
+        out vec3 normal;
+
         void main()
         {
+            normal = aNormal;
             vec3 position = aPosition + aInstancePosition;
             gl_Position = mvp_matrix * vec4(position, 1.0);
         }
@@ -44,23 +76,22 @@ namespace
 
     constexpr auto fragmentSource = R"(
         #version 410 core
-
+        
+        in vec3 normal;
         out vec4 FragColor;
-
-        const vec3 colors[6] = vec3[](
-        vec3(0.9, 0.3, 0.3),
-        vec3(0.3, 0.9, 0.3),
-        vec3(0.3, 0.3, 0.9),
-        vec3(0.9, 0.9, 0.3),
-        vec3(0.3, 0.9, 0.9),
-        vec3(0.9, 0.3, 0.9)
-    );
+        
+        uniform vec3 baseColor;
+        uniform vec3 lightPos;
+        uniform float ambientFactor;
+        uniform float diffuseFactor;
 
         void main()
         {
-            int face = gl_PrimitiveID / 2;
+            vec3 normalized_lightPos = normalize(lightPos);
+            float diffuse = max(0.0, dot(normalize(normal), normalized_lightPos));
 
-            FragColor = vec4(colors[face], 1.0);
+            vec3 color = baseColor * (ambientFactor + diffuseFactor * diffuse);
+            FragColor = vec4(color, 1.0f);
         }
     )";
 }
@@ -150,11 +181,23 @@ void Viewport::initializeGL()
         3,
         GL_FLOAT,
         GL_FALSE,
-        3 * sizeof(float),
+        6 * sizeof(float),
         nullptr
     );
 
     glEnableVertexAttribArray(0);
+
+    // Normal Attribute
+    glVertexAttribPointer(
+        2,
+        3,
+        GL_FLOAT,
+        GL_FALSE,
+        6 * sizeof(float),
+        (void*)(3*sizeof(float))
+    );
+
+    glEnableVertexAttribArray(2);
 
     VoxelGrid grid(32, 32, 32);
     VoxelGenerator::generateSphere(grid, glm::vec3(15.0f), 14.0f);
@@ -190,12 +233,22 @@ void Viewport::paintGL()
 
     glUseProgram(m_program);
 
+    // set uniforms
     glUniformMatrix4fv(
         m_mvp_location,
         1,
         GL_FALSE,
         glm::value_ptr(mvp)
     );
+    glUniform3f(glGetUniformLocation(m_program, "baseColor"), m_basecolor.x, m_basecolor.y, m_basecolor.z);
+    glm::vec3 lightPos = glm::vec3(
+        cos(m_lightElevation) * sin(m_lightAzimuth),
+        sin(m_lightElevation),
+        cos(m_lightElevation) * cos(m_lightAzimuth)
+    );
+    glUniform3f(glGetUniformLocation(m_program, "lightPos"), lightPos.x, lightPos.y, lightPos.z);
+    glUniform1f(glGetUniformLocation(m_program, "ambientFactor"), m_ambientFactor);
+    glUniform1f(glGetUniformLocation(m_program, "diffuseFactor"), m_diffuseFactor);
 
     glBindVertexArray(m_vao);
 
@@ -210,7 +263,6 @@ void Viewport::paintGL()
 
 void Viewport::resizeGL(int width, int height)
 {
-
     m_projection = glm::perspective(
         glm::radians(45.0f),
         static_cast<float>(width) /

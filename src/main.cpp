@@ -4,6 +4,7 @@
 #include <QDebug>
 
 #include "viewport.h"
+#include "main_window.h"
 
 int main(int argc, char* argv[])
 {
@@ -15,10 +16,7 @@ int main(int argc, char* argv[])
 
     QApplication app(argc, argv);
 
-    QMainWindow window;
-    window.setWindowTitle("Voxel Studio");
-    window.resize(1280, 800);
-    window.setCentralWidget(new Viewport);
+    MainWindow window;
     window.show();
 
     return app.exec();

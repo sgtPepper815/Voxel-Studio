@@ -14,6 +14,36 @@ public:
     explicit Viewport(QWidget* parent = nullptr);
     ~Viewport() override;
 
+	void setBaseColor(const glm::vec3& color) {
+		m_basecolor = color;
+		update();
+	}
+      
+    void setAmbientFactor(float value) {
+        m_ambientFactor = value;
+        update();        
+    };
+
+    float getAmbientFactor() const { return m_ambientFactor; }
+
+    void setDiffuseFactor(float value) {
+        m_diffuseFactor = value;
+        update();
+    };
+
+    float getDiffuseFactor() const { return m_diffuseFactor; }
+
+	float getLightPosAzimuth() const { return glm::degrees(m_lightAzimuth); }
+	float getLightPosElevation() const { return glm::degrees(m_lightElevation); }
+	void setLightPosAzimuth(float value) {
+		m_lightAzimuth = glm::radians(value);
+		update();
+	}
+	void setLightPosElevation(float value) {
+		m_lightElevation = glm::radians(value);
+		update();
+	}
+
 protected:
     void initializeGL() override;
     void paintGL() override;
@@ -37,4 +67,10 @@ private:
     
     OrbitCamera camera;
     QPoint last_mouse_position;
+
+    glm::vec3 m_basecolor = glm::vec3(0.6f, 0.3f, 0.2f);
+    float m_lightAzimuth = glm::radians(25.0f);
+    float m_lightElevation = glm::radians(35.0f);
+    float m_ambientFactor = 0.3f;
+    float m_diffuseFactor = 0.7f;
 };
