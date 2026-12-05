@@ -96,9 +96,8 @@ namespace
     )";
 }
 
-Viewport::Viewport(QWidget* parent)
+Viewport::Viewport(const Scene& scene, QWidget* parent) : QOpenGLWidget(parent), m_scene(scene)
 {
-
 }
 
 Viewport::~Viewport()
@@ -107,11 +106,21 @@ Viewport::~Viewport()
         return;
 
     makeCurrent();
+
     glDeleteVertexArrays(1, &m_vao);
     glDeleteBuffers(1, &m_vbo);
     glDeleteBuffers(1, &m_ebo);
+    glDeleteBuffers(1, &m_vbo_instancing);
     glDeleteProgram(m_program);
+
     doneCurrent();
+}
+
+void Viewport::onGeometryChanged()
+{
+    qDebug() << "Geometry changed";
+    m_geometryChanged = true;
+    update();
 }
 
 void Viewport::initializeGL()
@@ -199,10 +208,13 @@ void Viewport::initializeGL()
 
     glEnableVertexAttribArray(2);
 
-    VoxelGrid grid(32, 32, 32);
-    VoxelGenerator::generateSphere(grid, glm::vec3(15.0f), 14.0f);
+
     glGenBuffers(1, &m_vbo_instancing);
-    updateInstances(grid);
+
+    if (const auto* grid = m_scene.getVoxelGrid())
+    {
+        updateInstances(*grid);
+    }
 
     qDebug() << "Instance count:" << m_instance_count;
 
@@ -222,6 +234,20 @@ void Viewport::initializeGL()
 
 void Viewport::paintGL()
 {
+    if (m_geometryChanged)
+    {
+        if (const auto* grid = m_scene.getVoxelGrid())
+        {
+            updateInstances(*grid);
+        }
+        else
+        {
+            m_instance_count = 0;
+        }
+
+        m_geometryChanged = false;
+    }
+
     glClear(GL_COLOR_BUFFER_BIT |
         GL_DEPTH_BUFFER_BIT);
 
@@ -312,7 +338,7 @@ void Viewport::mouseMoveEvent(QMouseEvent* event)
 
     QPoint delta = event->pos() - last_mouse_position;
 
-    if (event->buttons() && Qt::LeftButton)
+    if (event->buttons() & Qt::LeftButton)
     {
         camera.rotate(-delta.x() * rotation_sensitivity, delta.y() * rotation_sensitivity);
         update();

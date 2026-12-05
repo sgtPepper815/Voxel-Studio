@@ -7,11 +7,12 @@
 
 #include "orbit_camera.h"
 #include "voxel_grid.h"
+#include "scene.h"
 
 class Viewport : public QOpenGLWidget, protected QOpenGLFunctions_4_1_Core
 {
 public:
-    explicit Viewport(QWidget* parent = nullptr);
+    explicit Viewport(const Scene& scene, QWidget* parent = nullptr);
     ~Viewport() override;
 
 	void setBaseColor(const glm::vec3& color) {
@@ -44,6 +45,8 @@ public:
 		update();
 	}
 
+    void onGeometryChanged();
+
 protected:
     void initializeGL() override;
     void paintGL() override;
@@ -73,4 +76,8 @@ private:
     float m_lightElevation = glm::radians(35.0f);
     float m_ambientFactor = 0.3f;
     float m_diffuseFactor = 0.7f;
+
+    const Scene& m_scene;
+
+    bool m_geometryChanged = false;
 };

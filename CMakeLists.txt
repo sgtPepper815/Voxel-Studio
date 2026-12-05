@@ -25,6 +25,8 @@ add_executable(VoxelStudio
      src/voxel_generator.cpp
      src/main_window.h
      src/main_window.cpp
+     src/scene.h
+     src/scene.cpp
 )
 
 target_link_libraries(VoxelStudio PRIVATE
