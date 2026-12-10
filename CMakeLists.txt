@@ -6,8 +6,9 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 
-set(Qt6_DIR "C:/Qt/6.11.1/msvc2022_64/lib/cmake/Qt6")
+include(FetchContent)
 
+# Qt is located via CMAKE_PREFIX_PATH (see CMakePresets.json / QT_ROOT)
 find_package(Qt6 REQUIRED COMPONENTS
     Widgets
     OpenGL
@@ -35,13 +36,17 @@ target_link_libraries(VoxelStudio PRIVATE
     Qt6::OpenGLWidgets
 )
 
-add_subdirectory(external/glm)
+# GLM
+FetchContent_Declare(
+    glm
+    GIT_REPOSITORY https://github.com/g-truc/glm.git
+    GIT_TAG 6f14f4792a0cde5d0cf2c910506724d61cb95834
+)
+
+FetchContent_MakeAvailable(glm)
 target_link_libraries(VoxelStudio PRIVATE glm::glm)
 
-
-
 # Google Test
-include(FetchContent)
 
 FetchContent_Declare(
     googletest
