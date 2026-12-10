@@ -43,7 +43,7 @@ The Qt DLLs must be found at runtime. Either add `%QT_ROOT%\bin` to `PATH`, or d
 ```powershell
 ctest --test-dir build/debug
 ```
-=======
+
 
 ![Preview](snapshot.jpg)
 
